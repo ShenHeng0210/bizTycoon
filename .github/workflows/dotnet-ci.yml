@@ -1,0 +1,23 @@
+name: dotnet-ci
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Restore
+        run: dotnet restore BizTycoon.sln
+      - name: Build
+        run: dotnet build BizTycoon.sln --no-restore --configuration Release
+      - name: Test
+        run: dotnet test BizTycoon.sln --no-build --configuration Release
+
