@@ -1,10 +1,13 @@
+﻿#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using BizTycoon.Core.Abstractions;
 using BizTycoon.Core.Domain;
 
-namespace BizTycoon.Core.Application;
+namespace BizTycoon.Core.Application
+{
 
 public class EconomyService : IEconomyService
 {
@@ -97,6 +100,44 @@ public class EconomyService : IEconomyService
             Success = true,
             AmountSpent = cost,
             NewLevel = business.Level,
+        };
+    }
+
+    public PurchaseResult HireManager(string businessId)
+    {
+        if (!_businesses.TryGetValue(businessId, out var definition))
+        {
+            return new PurchaseResult { Success = false, Reason = "Unknown business." };
+        }
+
+        var business = _state.Businesses.First(x => x.BusinessId.Equals(businessId, StringComparison.OrdinalIgnoreCase));
+        if (!business.Owned)
+        {
+            return new PurchaseResult { Success = false, Reason = "Business not owned." };
+        }
+
+        if (business.ManagerLevel >= 5)
+        {
+            return new PurchaseResult { Success = false, Reason = "Manager level cap reached." };
+        }
+
+        var cost = CalculateManagerHireCost(definition.BaseCost, business.ManagerLevel);
+        if (_state.Player.Cash < cost)
+        {
+            return new PurchaseResult { Success = false, Reason = "Insufficient cash." };
+        }
+
+        _state.Player.Cash -= cost;
+        _state.Player.LifetimeExpenses += cost;
+        business.ManagerLevel += 1;
+        business.StaffingEffect = EconomyMath.Clamp(1.0m + (business.ManagerLevel * 0.1m), 1.0m, 1.5m);
+
+        RecalculateNetWorth();
+        return new PurchaseResult
+        {
+            Success = true,
+            AmountSpent = cost,
+            NewLevel = business.ManagerLevel,
         };
     }
 
@@ -339,6 +380,7 @@ public class EconomyService : IEconomyService
             {
                 BusinessId = business.Id,
                 Level = 0,
+                ManagerLevel = 0,
                 Owned = false,
                 StaffingEffect = 1.0m,
             });
@@ -715,6 +757,11 @@ public class EconomyService : IEconomyService
         return numerator / denominator;
     }
 
+    private static decimal CalculateManagerHireCost(decimal businessBaseCost, int currentManagerLevel)
+    {
+        return (businessBaseCost * 0.20m) * EconomyMath.Pow(1.25m, currentManagerLevel);
+    }
+
     private EconomySnapshot BuildSnapshot(decimal cashflowPerSecond, int secondsSimulated)
     {
         return new EconomySnapshot
@@ -740,4 +787,7 @@ public class EconomyService : IEconomyService
         };
     }
 }
+}
+
+
 

@@ -1,6 +1,9 @@
+﻿#nullable enable
+
 using System.Collections.Generic;
 
-namespace BizTycoon.Core.Domain;
+namespace BizTycoon.Core.Domain
+{
 
 public class EconomySnapshot
 {
@@ -71,4 +74,7 @@ public class PurchaseEntitlementResult
     public bool Success { get; set; }
     public string Reason { get; set; } = string.Empty;
 }
+}
+
+
 

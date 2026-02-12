@@ -38,6 +38,39 @@ public class EconomyServiceTests
     }
 
     [Test]
+    public void HiringManagers_IncreasesStaffingIncome_AndRespectsCap()
+    {
+        var runtime = CreateRuntime();
+        runtime.SaveState.Player.Cash = 500_000m;
+        var economy = (EconomyService)runtime.EconomyService;
+
+        Assert.That(economy.BuyBusiness("restaurant").Success, Is.True);
+
+        var baselineCash = runtime.SaveState.Player.Cash;
+        economy.Tick(1);
+        var baselineIncome = runtime.SaveState.Player.Cash - baselineCash;
+
+        var firstManager = economy.HireManager("restaurant");
+        Assert.That(firstManager.Success, Is.True);
+        Assert.That(runtime.SaveState.Businesses.First(x => x.BusinessId == "restaurant").ManagerLevel, Is.EqualTo(1));
+
+        var managedCash = runtime.SaveState.Player.Cash;
+        economy.Tick(1);
+        var managedIncome = runtime.SaveState.Player.Cash - managedCash;
+        Assert.That(managedIncome, Is.GreaterThan(baselineIncome));
+
+        for (var i = 0; i < 4; i++)
+        {
+            var hire = economy.HireManager("restaurant");
+            Assert.That(hire.Success, Is.True);
+        }
+
+        var capped = economy.HireManager("restaurant");
+        Assert.That(capped.Success, Is.False);
+        Assert.That(capped.Reason, Is.EqualTo("Manager level cap reached."));
+    }
+
+    [Test]
     public void WeeklyTax_AppliesOnlyToPositiveTaxableProfit()
     {
         var runtime = CreateRuntime();
@@ -258,4 +291,3 @@ public class EconomyServiceTests
         };
     }
 }
-

@@ -1,25 +1,25 @@
+﻿#nullable enable
+
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Runtime.Serialization.Json;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 using BizTycoon.Core.Abstractions;
 using BizTycoon.Core.Domain;
 
-namespace BizTycoon.Core.Infrastructure;
+namespace BizTycoon.Core.Infrastructure
+{
 
 public class JsonSaveService : ISaveService
 {
+    private static readonly DataContractJsonSerializer Serializer = new DataContractJsonSerializer(typeof(SaveState));
     private readonly string _saveFilePath;
-    private readonly JsonSerializerOptions _options;
 
     public JsonSaveService(string saveFilePath)
     {
         _saveFilePath = saveFilePath;
-        _options = new JsonSerializerOptions
-        {
-            WriteIndented = true,
-        };
     }
 
     public SaveState Load()
@@ -34,7 +34,7 @@ public class JsonSaveService : ISaveService
         }
 
         var json = File.ReadAllText(_saveFilePath);
-        var state = JsonSerializer.Deserialize<SaveState>(json, _options) ?? new SaveState();
+        var state = DeserializeState(json);
         var validation = Validate(state);
         if (!validation.IsValid)
         {
@@ -57,7 +57,7 @@ public class JsonSaveService : ISaveService
             Directory.CreateDirectory(folder);
         }
 
-        var json = JsonSerializer.Serialize(state, _options);
+        var json = SerializeState(state);
         File.WriteAllText(_saveFilePath, json);
     }
 
@@ -86,11 +86,55 @@ public class JsonSaveService : ISaveService
     {
         var previous = state.IntegrityHash;
         state.IntegrityHash = string.Empty;
-        var json = JsonSerializer.Serialize(state, _options);
+        var json = SerializeState(state);
         state.IntegrityHash = previous;
 
         using var sha256 = SHA256.Create();
         var bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(json));
         return BitConverter.ToString(bytes).Replace("-", string.Empty);
     }
+
+    private static string SerializeState(SaveState state)
+    {
+        state = EnsureInitialized(state);
+        using var stream = new MemoryStream();
+        Serializer.WriteObject(stream, state);
+        stream.Position = 0;
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+        return reader.ReadToEnd();
+    }
+
+    private static SaveState DeserializeState(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return EnsureInitialized(new SaveState());
+        }
+
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+        var state = Serializer.ReadObject(stream) as SaveState;
+        return EnsureInitialized(state);
+    }
+
+    private static SaveState EnsureInitialized(SaveState? state)
+    {
+        state ??= new SaveState();
+        state.Player ??= new PlayerState();
+        state.Businesses ??= new List<OwnedBusinessState>();
+        state.Properties ??= new List<PropertyState>();
+        state.Loans ??= new List<LoanState>();
+        state.Portfolio ??= new List<PortfolioPosition>();
+        state.Reputation ??= new ReputationState();
+        state.Economy ??= new EconomyState();
+        state.Goals ??= new GoalState();
+        state.Monetization ??= new MonetizationState();
+        state.IntegrityHash ??= string.Empty;
+        state.Economy.ActiveEvents ??= new List<ActiveEventState>();
+        state.Economy.Market ??= new List<MarketAssetState>();
+        return state;
+    }
 }
+}
+
+
+

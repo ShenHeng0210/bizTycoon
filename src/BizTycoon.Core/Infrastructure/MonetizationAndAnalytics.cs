@@ -1,8 +1,11 @@
+﻿#nullable enable
+
 using System.Collections.Generic;
 using BizTycoon.Core.Abstractions;
 using BizTycoon.Core.Domain;
 
-namespace BizTycoon.Core.Infrastructure;
+namespace BizTycoon.Core.Infrastructure
+{
 
 public class MonetizationService : IMonetizationService
 {
@@ -108,4 +111,7 @@ public class AnalyticsEvent
     public string EventName { get; set; } = string.Empty;
     public IReadOnlyDictionary<string, object> Payload { get; set; } = new Dictionary<string, object>();
 }
+}
+
+
 

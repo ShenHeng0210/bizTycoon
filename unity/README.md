@@ -15,6 +15,8 @@ This folder contains a Unity-side presentation scaffold for the BizTycoon simula
 - Screen router: `unity/Assets/BizTycoon/Scripts/UI/ScreenRouter.cs`
 - Inspector-editable catalog ScriptableObject:
   - `unity/Assets/BizTycoon/Scripts/Config/GameCatalogAsset.cs`
+- Scene/prefab wiring map:
+  - `unity/SCENE_SETUP.md`
 
 ## Setup in Unity 2022.3 LTS
 1. Create/open a Unity project (URP recommended).
@@ -32,4 +34,3 @@ This folder contains a Unity-side presentation scaffold for the BizTycoon simula
 - The controller auto-simulates at 1 second ticks and autosaves every 30 seconds.
 - On app resume, offline progression is replayed from UTC delta and capped by core rules.
 - Save file path is `Application.persistentDataPath/savegame.json`.
-

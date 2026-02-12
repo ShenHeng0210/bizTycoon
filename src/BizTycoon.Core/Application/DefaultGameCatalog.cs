@@ -1,7 +1,10 @@
+﻿#nullable enable
+
 using System.Collections.Generic;
 using BizTycoon.Core.Domain;
 
-namespace BizTycoon.Core.Application;
+namespace BizTycoon.Core.Application
+{
 
 public static class DefaultGameCatalog
 {
@@ -151,4 +154,7 @@ public static class DefaultGameCatalog
         };
     }
 }
+}
+
+
 

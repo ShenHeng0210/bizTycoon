@@ -1,10 +1,13 @@
+﻿#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using BizTycoon.Core.Abstractions;
 using BizTycoon.Core.Domain;
 
-namespace BizTycoon.Core.Application;
+namespace BizTycoon.Core.Application
+{
 
 public interface IMarketSimulation
 {
@@ -190,3 +193,7 @@ public class MarketService : IMarketService, IMarketSimulation
         }
     }
 }
+}
+
+
+

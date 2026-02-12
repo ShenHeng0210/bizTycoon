@@ -1,7 +1,10 @@
+﻿#nullable enable
+
 using System;
 using System.Collections.Generic;
 
-namespace BizTycoon.Core.Domain;
+namespace BizTycoon.Core.Domain
+{
 
 public static class GameConstants
 {
@@ -72,6 +75,7 @@ public class OwnedBusinessState
     public string BusinessId { get; set; } = string.Empty;
     public bool Owned { get; set; }
     public int Level { get; set; }
+    public int ManagerLevel { get; set; }
     public decimal StaffingEffect { get; set; } = 1.0m;
 }
 
@@ -271,4 +275,7 @@ public static class EconomyMath
         return value;
     }
 }
+}
+
+
 

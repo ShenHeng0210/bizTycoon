@@ -4,6 +4,7 @@ This repository now contains a Unity-ready simulation core for a realistic mobil
 
 ## Implemented Systems
 - Businesses: buy and upgrade with exponential costs and scaling income.
+- Staff managers: hire up to level 5 per business to improve staffing effect and demand-driven income.
 - Properties: occupancy-based rent with maintenance costs.
 - Market: stock/crypto-like assets with volatility and cycle-sensitive drift.
 - Economy cycles: Stable, Boom, Slowdown, Recession with locked durations.
@@ -31,4 +32,3 @@ dotnet test BizTycoon.sln
 - Add a Unity presentation layer (UI scenes, view-model bindings, mobile input).
 - Replace `BufferedAnalyticsService` and `MonetizationService` adapters with Unity Analytics, Mediation, and IAP providers.
 - Store save file path under `Application.persistentDataPath` when running in Unity player builds.
-

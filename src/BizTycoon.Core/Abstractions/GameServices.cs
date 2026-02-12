@@ -1,13 +1,17 @@
+﻿#nullable enable
+
 using System.Collections.Generic;
 using BizTycoon.Core.Domain;
 
-namespace BizTycoon.Core.Abstractions;
+namespace BizTycoon.Core.Abstractions
+{
 
 public interface IEconomyService
 {
     EconomySnapshot Tick(int seconds);
     PurchaseResult BuyBusiness(string businessId);
     PurchaseResult UpgradeBusiness(string businessId);
+    PurchaseResult HireManager(string businessId);
     PurchaseResult BuyProperty(string propertyId);
     PurchaseResult UpgradeProperty(string propertyId);
     LoanResult TakeLoan(string loanProductId);
@@ -44,3 +48,7 @@ public interface IAnalyticsService
 {
     void Track(string eventName, IReadOnlyDictionary<string, object> payload);
 }
+}
+
+
+

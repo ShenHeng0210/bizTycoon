@@ -14,7 +14,8 @@ namespace BizTycoon.Unity.UI
         {
             var owned = Controller.SaveState.Businesses.Count(x => x.Owned);
             var total = Controller.SaveState.Businesses.Count;
-            SetText(summaryText, $"Businesses: {owned}/{total} owned");
+            var managerLevels = Controller.SaveState.Businesses.Where(x => x.Owned).Sum(x => x.ManagerLevel);
+            SetText(summaryText, $"Businesses: {owned}/{total} owned | Managers: {managerLevels}");
         }
 
         public void SelectBusiness(string businessId)
@@ -32,6 +33,11 @@ namespace BizTycoon.Unity.UI
             Controller.UpgradeBusiness(selectedBusinessId);
         }
 
+        public void OnHireManagerForSelectedBusiness()
+        {
+            Controller.HireManager(selectedBusinessId);
+        }
+
         private static void SetText(Text label, string value)
         {
             if (label != null)
@@ -41,4 +47,3 @@ namespace BizTycoon.Unity.UI
         }
     }
 }
-

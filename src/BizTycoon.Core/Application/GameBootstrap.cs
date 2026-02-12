@@ -1,3 +1,5 @@
+﻿#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -5,7 +7,8 @@ using BizTycoon.Core.Abstractions;
 using BizTycoon.Core.Domain;
 using BizTycoon.Core.Infrastructure;
 
-namespace BizTycoon.Core.Application;
+namespace BizTycoon.Core.Application
+{
 
 public class GameRuntime
 {
@@ -62,6 +65,7 @@ public static class GameBootstrap
                 BusinessId = business.Id,
                 Owned = false,
                 Level = 0,
+                ManagerLevel = 0,
                 StaffingEffect = 1.0m,
             });
         }
@@ -96,4 +100,7 @@ public static class GameBootstrap
         return state;
     }
 }
+}
+
+
 

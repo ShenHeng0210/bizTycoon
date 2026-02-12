@@ -126,6 +126,14 @@ namespace BizTycoon.Unity.Bootstrap
             return result;
         }
 
+        public PurchaseResult HireManager(string businessId)
+        {
+            var result = Economy.HireManager(businessId);
+            TrackAction("hire_manager", result.Success, businessId);
+            ForceRefresh();
+            return result;
+        }
+
         public PurchaseResult BuyProperty(string propertyId)
         {
             var result = Economy.BuyProperty(propertyId);
@@ -262,4 +270,3 @@ namespace BizTycoon.Unity.Bootstrap
         }
     }
 }
-

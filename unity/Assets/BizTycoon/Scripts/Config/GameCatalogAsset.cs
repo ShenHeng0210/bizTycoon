@@ -88,7 +88,7 @@ namespace BizTycoon.Unity.Config
         [ContextMenu("Load Default Catalog Values")]
         public void LoadDefaultValues()
         {
-            var defaults = Application.DefaultGameCatalog.Create();
+            var defaults = BizTycoon.Core.Application.DefaultGameCatalog.Create();
 
             businesses.Clear();
             foreach (var item in defaults.Businesses)
